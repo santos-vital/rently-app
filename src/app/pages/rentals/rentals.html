@@ -1,0 +1,124 @@
+<app-loading [show]="isLoading" />
+
+<div>
+
+  <!-- Header -->
+  <div class="flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-bold text-[#1F2937]">Aluguéis</h2>
+    <button mat-raised-button color="primary" (click)="openForm()">
+      <mat-icon>add</mat-icon>
+      Novo Aluguel
+    </button>
+  </div>
+
+  <!-- Filtros -->
+  <div class="flex flex-wrap items-center gap-4 mb-4">
+
+    <mat-button-toggle-group [formControl]="statusFilter" aria-label="Filtrar por status">
+      <mat-button-toggle value="all">Todos</mat-button-toggle>
+      <mat-button-toggle value="ACTIVE">Ativos</mat-button-toggle>
+      <mat-button-toggle value="CANCELLED">Cancelados</mat-button-toggle>
+    </mat-button-toggle-group>
+
+    <mat-form-field appearance="outline" class="w-40" subscriptSizing="dynamic">
+      <mat-label>De</mat-label>
+      <input matInput [matDatepicker]="pickerStart" [formControl]="startDateCtrl" readonly />
+      <mat-datepicker-toggle matIconSuffix [for]="pickerStart" />
+      <mat-datepicker #pickerStart />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-40" subscriptSizing="dynamic">
+      <mat-label>Até</mat-label>
+      <input matInput [matDatepicker]="pickerEnd" [formControl]="endDateCtrl" readonly />
+      <mat-datepicker-toggle matIconSuffix [for]="pickerEnd" />
+      <mat-datepicker #pickerEnd />
+    </mat-form-field>
+
+    @if (startDateCtrl.value || endDateCtrl.value) {
+      <button mat-button (click)="startDateCtrl.reset(); endDateCtrl.reset()">
+        <mat-icon>close</mat-icon>
+        Limpar datas
+      </button>
+    }
+
+  </div>
+
+  <!-- Tabela -->
+  <mat-card class="shadow-sm rounded-xl overflow-hidden">
+    <table mat-table [dataSource]="dataSource" class="w-full">
+
+      <ng-container matColumnDef="customer">
+        <th mat-header-cell *matHeaderCellDef>Cliente</th>
+        <td mat-cell *matCellDef="let r">{{ r.customer.name }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="vehicle">
+        <th mat-header-cell *matHeaderCellDef>Veículo</th>
+        <td mat-cell *matCellDef="let r">{{ r.vehicle.brand }} {{ r.vehicle.model }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="plate">
+        <th mat-header-cell *matHeaderCellDef>Placa</th>
+        <td mat-cell *matCellDef="let r">
+          <span class="font-mono font-semibold tracking-wider uppercase">{{ r.vehicle.plate }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="period">
+        <th mat-header-cell *matHeaderCellDef>Período</th>
+        <td mat-cell *matCellDef="let r">
+          {{ r.startDate | date:'dd/MM/yyyy' }} — {{ r.endDate | date:'dd/MM/yyyy' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="days">
+        <th mat-header-cell *matHeaderCellDef>Dias</th>
+        <td mat-cell *matCellDef="let r">{{ getDays(r) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="totalValue">
+        <th mat-header-cell *matHeaderCellDef>Valor Total</th>
+        <td mat-cell *matCellDef="let r">
+          {{ r.totalValue | currency:'BRL':'symbol':'1.2-2' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let r">
+          <span class="px-2 py-1 rounded-full text-xs font-medium {{ getStatusClass(r.status) }}">
+            {{ getStatusLabel(r.status) }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Ações</th>
+        <td mat-cell *matCellDef="let r">
+          @if (r.status === 'ACTIVE') {
+            <button mat-icon-button color="warn" aria-label="Cancelar aluguel"
+                    (click)="cancelRental(r)">
+              <mat-icon>cancel</mat-icon>
+            </button>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+          class="hover:bg-gray-50 transition-colors"></tr>
+
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell text-center py-10 text-gray-400"
+            [attr.colspan]="displayedColumns.length">
+          Nenhum aluguel encontrado
+        </td>
+      </tr>
+
+    </table>
+
+    <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25]"
+                   showFirstLastButtons />
+  </mat-card>
+
+</div>

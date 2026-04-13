@@ -1,0 +1,93 @@
+<div>
+
+  <!-- Overlay de carregamento -->
+  <app-loading [show]="isLoading" />
+
+  <!-- Cards de métricas -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    @for (metric of metrics; track metric.label) {
+      <mat-card class="hover:shadow-lg transition-shadow cursor-default">
+        <mat-card-content>
+          <div class="flex items-center gap-4 p-4">
+            <mat-icon class="{{ metric.iconColor }}"
+                      style="font-size: 2.5rem; width: 2.5rem; height: 2.5rem;">
+              {{ metric.icon }}
+            </mat-icon>
+            <div>
+              <p class="text-3xl font-bold text-[var(--color-text)]">
+                @if (metric.isCurrency) {
+                  {{ metric.value | currency:'BRL':'symbol':'1.0-0' }}
+                } @else {
+                  {{ metric.value }}
+                }
+              </p>
+              <p class="text-sm text-gray-500 mt-0.5">{{ metric.label }}</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+
+  <!-- Tabela de últimos aluguéis -->
+  <mat-card>
+    <mat-card-content class="p-6">
+      <h2 class="text-lg font-semibold text-[var(--color-text)] mb-4">Últimos Aluguéis</h2>
+
+      @if (!isLoading && recentRentals.length === 0) {
+        <app-empty-state
+          icon="receipt_long"
+          title="Nenhum aluguel registrado"
+          subtitle="Os aluguéis aparecerão aqui assim que forem criados"
+        />
+      } @else {
+        <div class="rounded-xl overflow-hidden">
+          <table mat-table [dataSource]="recentRentals" class="w-full">
+
+            <ng-container matColumnDef="customer">
+              <th mat-header-cell *matHeaderCellDef>Cliente</th>
+              <td mat-cell *matCellDef="let r">{{ r.customer.name }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="vehicle">
+              <th mat-header-cell *matHeaderCellDef>Veículo</th>
+              <td mat-cell *matCellDef="let r">
+                {{ r.vehicle.brand }} {{ r.vehicle.model }} {{ r.vehicle.year }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="period">
+              <th mat-header-cell *matHeaderCellDef>Período</th>
+              <td mat-cell *matCellDef="let r">
+                {{ r.startDate | date:'dd/MM/yyyy' }} — {{ r.endDate | date:'dd/MM/yyyy' }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="totalValue">
+              <th mat-header-cell *matHeaderCellDef>Valor</th>
+              <td mat-cell *matCellDef="let r">
+                {{ r.totalValue | currency:'BRL':'symbol':'1.2-2' }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let r">
+                <span class="px-2 py-1 rounded-full text-xs font-medium {{ getStatusClass(r.status) }}">
+                  {{ getStatusLabel(r.status) }}
+                </span>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+                class="hover:bg-gray-50 transition-colors"></tr>
+
+          </table>
+        </div>
+      }
+
+    </mat-card-content>
+  </mat-card>
+
+</div>

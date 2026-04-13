@@ -1,0 +1,105 @@
+<app-loading [show]="isLoading" />
+
+<div>
+
+  <!-- Header -->
+  <div class="flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-bold text-[#1F2937]">Veículos</h2>
+    @if (isAdmin) {
+      <button mat-raised-button color="primary" (click)="openForm()">
+        <mat-icon>add</mat-icon>
+        Novo Veículo
+      </button>
+    }
+  </div>
+
+  <mat-tab-group animationDuration="200ms">
+
+    <!-- Tab: Listagem -->
+    <mat-tab label="Lista de Veículos">
+      <div class="pt-6">
+
+        <!-- Busca -->
+        <mat-form-field appearance="outline" class="w-full max-w-sm mb-4">
+          <mat-label>Buscar veículo</mat-label>
+          <input matInput [formControl]="searchControl" placeholder="Marca, modelo ou placa..." />
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+
+        <!-- Tabela -->
+        <mat-card class="shadow-sm rounded-xl overflow-hidden">
+          <table mat-table [dataSource]="dataSource" class="w-full">
+
+            <ng-container matColumnDef="brand">
+              <th mat-header-cell *matHeaderCellDef>Marca</th>
+              <td mat-cell *matCellDef="let v">{{ v.brand }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="model">
+              <th mat-header-cell *matHeaderCellDef>Modelo</th>
+              <td mat-cell *matCellDef="let v">{{ v.model }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="plate">
+              <th mat-header-cell *matHeaderCellDef>Placa</th>
+              <td mat-cell *matCellDef="let v">
+                <span class="font-mono font-semibold tracking-wider uppercase">{{ v.plate }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="year">
+              <th mat-header-cell *matHeaderCellDef>Ano</th>
+              <td mat-cell *matCellDef="let v">{{ v.year }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="dailyRate">
+              <th mat-header-cell *matHeaderCellDef>Diária</th>
+              <td mat-cell *matCellDef="let v">
+                {{ v.dailyRate | currency:'BRL':'symbol':'1.2-2' }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Ações</th>
+              <td mat-cell *matCellDef="let v">
+                @if (isAdmin) {
+                  <button mat-icon-button color="accent" aria-label="Editar" (click)="openForm(v)">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button color="warn" aria-label="Excluir" (click)="deleteVehicle(v)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                }
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+                class="hover:bg-gray-50 transition-colors"></tr>
+
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell text-center py-10 text-gray-400"
+                  [attr.colspan]="displayedColumns.length">
+                Nenhum veículo encontrado
+              </td>
+            </tr>
+
+          </table>
+
+          <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25]"
+                         showFirstLastButtons />
+        </mat-card>
+
+      </div>
+    </mat-tab>
+
+    <!-- Tab: Disponibilidade -->
+    <mat-tab label="Verificar Disponibilidade">
+      <div class="pt-6">
+        <app-vehicle-availability />
+      </div>
+    </mat-tab>
+
+  </mat-tab-group>
+
+</div>

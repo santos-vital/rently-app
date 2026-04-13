@@ -1,0 +1,248 @@
+<!-- Header -->
+<div class="flex items-center gap-3 px-6 py-5 bg-[var(--color-primary)] rounded-t-[inherit]">
+  <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+    <mat-icon style="color: white; font-size: 1.4rem; width: 1.4rem; height: 1.4rem;">key</mat-icon>
+  </div>
+  <div>
+    <h2 class="text-lg font-semibold text-white m-0 leading-tight">Novo Aluguel</h2>
+    <p class="text-xs text-white/60 m-0 mt-0.5">Selecione o cliente, veículo e período</p>
+  </div>
+</div>
+
+<!-- Stepper -->
+<mat-stepper linear class="px-2 py-4" #stepper>
+
+  <!-- ── Etapa 1: Selecionar Cliente ── -->
+  <mat-step [stepControl]="step1Form" label="Cliente">
+    <div class="px-4 pt-4 pb-2 flex flex-col gap-4">
+
+      <!-- Busca -->
+      <div class="flex flex-col gap-1">
+        <label class="text-sm font-medium text-gray-700">Buscar cliente</label>
+        <div class="relative">
+          <mat-icon class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                    style="font-size: 1.1rem; width: 1.1rem; height: 1.1rem;">search</mat-icon>
+          <input
+            [formControl]="customerSearch"
+            placeholder="Nome ou CPF..."
+            class="w-full border border-gray-300 rounded-lg pl-9 pr-3 py-2.5 text-sm
+                   text-gray-900 placeholder-gray-400 outline-none transition
+                   focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent"
+          />
+        </div>
+      </div>
+
+      <!-- Lista de clientes -->
+      <mat-selection-list [multiple]="false" (selectionChange)="onCustomerSelect($event)"
+                          class="max-h-56 overflow-y-auto border border-gray-200 rounded-lg">
+        @for (c of filteredCustomers; track c.id) {
+          <mat-list-option [value]="c" [selected]="selectedCustomer?.id === c.id">
+            <span class="font-medium">{{ c.name }}</span>
+            <span class="text-sm text-gray-500 ml-2">{{ c.cpf }}</span>
+          </mat-list-option>
+        } @empty {
+          <div class="text-center py-6 text-sm text-gray-400">
+            Nenhum cliente encontrado
+          </div>
+        }
+      </mat-selection-list>
+
+      <!-- Selecionado -->
+      @if (selectedCustomer) {
+        <div class="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 text-sm">
+          <mat-icon class="text-blue-500" style="font-size: 1rem; width: 1rem; height: 1rem;">check_circle</mat-icon>
+          <span class="text-blue-700 font-medium">{{ selectedCustomer.name }}</span>
+          <span class="text-blue-500">· {{ selectedCustomer.cpf }}</span>
+        </div>
+      }
+
+      <div class="flex justify-between mt-2">
+        <button mat-button type="button" (click)="onCancel()">Cancelar</button>
+        <button mat-raised-button color="primary" matStepperNext
+                [disabled]="step1Form.invalid">
+          Próximo
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </div>
+
+    </div>
+  </mat-step>
+
+  <!-- ── Etapa 2: Veículo e Período ── -->
+  <mat-step [stepControl]="step2Form" label="Veículo">
+    <div class="px-4 pt-4 pb-2 flex flex-col gap-4">
+
+      <!-- Datepickers + botão verificar -->
+      <div class="flex gap-4 items-center flex-wrap">
+        <mat-form-field appearance="outline" class="w-44" subscriptSizing="dynamic">
+          <mat-label>De</mat-label>
+          <input matInput [matDatepicker]="pickerStart"
+                 [formControl]="$any(step2Form.controls.startDate)"
+                 placeholder="DD/MM/AAAA" readonly />
+          <mat-datepicker-toggle matIconSuffix [for]="pickerStart" />
+          <mat-datepicker #pickerStart />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-44" subscriptSizing="dynamic">
+          <mat-label>Até</mat-label>
+          <input matInput [matDatepicker]="pickerEnd"
+                 [formControl]="$any(step2Form.controls.endDate)"
+                 placeholder="DD/MM/AAAA" readonly />
+          <mat-datepicker-toggle matIconSuffix [for]="pickerEnd" />
+          <mat-datepicker #pickerEnd />
+        </mat-form-field>
+
+        <button mat-raised-button color="primary"
+                type="button"
+                class="h-14"
+                [disabled]="!step2Form.value.startDate || !step2Form.value.endDate || loadingVehicles"
+                (click)="checkAvailability()">
+          {{ loadingVehicles ? 'Verificando...' : 'Verificar' }}
+        </button>
+      </div>
+
+      <!-- Grade de veículos disponíveis -->
+      @if (vehiclesChecked) {
+        @if (availableVehicles.length > 0) {
+          <div class="grid grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1">
+            @for (v of availableVehicles; track v.id) {
+              @let selected = selectedVehicle?.id === v.id;
+              <div
+                class="relative cursor-pointer rounded-xl border-2 p-4 flex flex-col items-center gap-1 transition-all"
+                [class.border-[#F59E0B]]="selected"
+                [class.bg-amber-50]="selected"
+                [class.shadow-md]="selected"
+                [class.border-gray-200]="!selected"
+                [class.bg-white]="!selected"
+                [class.hover:border-gray-300]="!selected"
+                [class.hover:shadow-sm]="!selected"
+                (click)="selectVehicle(v)">
+
+                <!-- Badge de selecionado -->
+                @if (selected) {
+                  <span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-[#F59E0B] flex items-center justify-center">
+                    <mat-icon style="font-size: 0.8rem; width: 0.8rem; height: 0.8rem; color: white;">check</mat-icon>
+                  </span>
+                }
+
+                <mat-icon
+                  style="font-size: 2.5rem; width: 2.5rem; height: 2.5rem;"
+                  [class.text-[#F59E0B]]="selected"
+                  [class.text-[#1E3A5F]]="!selected">
+                  directions_car
+                </mat-icon>
+
+                <p class="text-sm font-semibold text-center m-0 text-gray-800">{{ v.brand }} {{ v.model }}</p>
+                <p class="text-xs font-mono m-0" [class.text-amber-600]="selected" [class.text-gray-400]="!selected">
+                  {{ v.plate | uppercase }} · {{ v.year }}
+                </p>
+                <p class="text-base font-bold m-0 mt-1" [class.text-[#F59E0B]]="selected" [class.text-gray-700]="!selected">
+                  {{ v.dailyRate | currency:'BRL':'symbol':'1.2-2' }}<span class="text-xs font-normal">/dia</span>
+                </p>
+
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="text-center py-8 text-gray-400 text-sm border border-dashed border-gray-200 rounded-lg">
+            <mat-icon style="font-size: 2rem; width: 2rem; height: 2rem;">search_off</mat-icon>
+            <p class="mt-1">Nenhum veículo disponível para o período</p>
+          </div>
+        }
+      }
+
+      <div class="flex justify-between mt-2">
+        <button mat-button type="button" matStepperPrevious>
+          <mat-icon>arrow_back</mat-icon>
+          Voltar
+        </button>
+        <button mat-raised-button color="primary" matStepperNext
+                [disabled]="step2Form.invalid">
+          Próximo
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </div>
+
+    </div>
+  </mat-step>
+
+  <!-- ── Etapa 3: Confirmar ── -->
+  <mat-step label="Confirmar">
+    <div class="px-4 pt-4 pb-2 flex flex-col gap-4">
+
+      <mat-card class="p-6">
+        <div class="space-y-3">
+
+          <div class="flex justify-between items-center py-2 border-b border-gray-100">
+            <span class="text-sm text-gray-500">Cliente</span>
+            <span class="text-sm font-medium">{{ selectedCustomer?.name }}</span>
+          </div>
+
+          <div class="flex justify-between items-center py-2 border-b border-gray-100">
+            <span class="text-sm text-gray-500">CPF</span>
+            <span class="text-sm font-mono">{{ selectedCustomer?.cpf }}</span>
+          </div>
+
+          <div class="flex justify-between items-center py-2 border-b border-gray-100">
+            <span class="text-sm text-gray-500">Veículo</span>
+            <span class="text-sm font-medium">
+              {{ selectedVehicle?.brand }} {{ selectedVehicle?.model }}
+            </span>
+          </div>
+
+          <div class="flex justify-between items-center py-2 border-b border-gray-100">
+            <span class="text-sm text-gray-500">Placa</span>
+            <span class="text-sm font-mono font-semibold tracking-wider uppercase">
+              {{ selectedVehicle?.plate }}
+            </span>
+          </div>
+
+          <div class="flex justify-between items-center py-2 border-b border-gray-100">
+            <span class="text-sm text-gray-500">Período</span>
+            <span class="text-sm font-medium">
+              {{ formatDate(step2Form.value.startDate ?? null) }}
+              —
+              {{ formatDate(step2Form.value.endDate ?? null) }}
+            </span>
+          </div>
+
+          <div class="flex justify-between items-center py-2 border-b border-gray-100">
+            <span class="text-sm text-gray-500">Diária</span>
+            <span class="text-sm font-medium">
+              {{ selectedVehicle?.dailyRate | currency:'BRL':'symbol':'1.2-2' }}
+            </span>
+          </div>
+
+          <div class="flex justify-between items-center py-2">
+            <span class="text-sm text-gray-500">Dias</span>
+            <span class="text-sm font-medium">{{ days }}</span>
+          </div>
+
+        </div>
+
+        <div class="text-center mt-6">
+          <p class="text-sm text-gray-500">Valor Total</p>
+          <p class="text-4xl font-bold text-[#F59E0B] mt-1">
+            {{ totalValue | currency:'BRL':'symbol':'1.2-2' }}
+          </p>
+        </div>
+      </mat-card>
+
+      <div class="flex justify-between mt-2">
+        <button mat-button type="button" matStepperPrevious>
+          <mat-icon>arrow_back</mat-icon>
+          Voltar
+        </button>
+        <button mat-raised-button color="primary"
+                type="button"
+                [disabled]="loading"
+                (click)="onSubmit()">
+          <mat-icon>check</mat-icon>
+          {{ loading ? 'Confirmando...' : 'Confirmar' }}
+        </button>
+      </div>
+
+    </div>
+  </mat-step>
+
+</mat-stepper>

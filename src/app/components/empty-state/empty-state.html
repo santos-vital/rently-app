@@ -1,0 +1,20 @@
+<div class="flex flex-col items-center justify-center py-16 gap-4">
+
+  <mat-icon style="font-size: 3.5rem; width: 3.5rem; height: 3.5rem;" class="text-gray-300">
+    {{ icon }}
+  </mat-icon>
+
+  <div class="text-center">
+    <p class="text-lg font-semibold text-gray-500 m-0">{{ title }}</p>
+    @if (subtitle) {
+      <p class="text-sm text-gray-400 mt-1 m-0">{{ subtitle }}</p>
+    }
+  </div>
+
+  @if (actionLabel) {
+    <button mat-raised-button color="primary" (click)="actionClick.emit()">
+      {{ actionLabel }}
+    </button>
+  }
+
+</div>

@@ -1,1 +1,95 @@
-/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+
+:root {
+  --color-primary: #1E3A5F;
+  --color-accent: #F59E0B;
+  --color-background: #F8F9FA;
+  --color-text: #1F2937;
+  --color-success: #10B981;
+  --color-error: #EF4444;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  font-family: 'Inter', sans-serif;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-text);
+  margin: 0;
+}
+
+/* Botão primário de marca — sobrescreve variáveis do Material sem !important */
+.btn-brand {
+  --mat-filled-button-container-color: var(--color-primary);
+  --mat-filled-button-label-text-color: #ffffff;
+  --mat-filled-button-disabled-container-color: rgba(30, 58, 95, 0.38);
+  --mat-filled-button-disabled-label-text-color: rgba(255, 255, 255, 0.5);
+}
+
+/* Alinha coluna de ações à direita em todas as tabelas Material */
+.mat-column-actions {
+  text-align: right;
+}
+
+/* ── Corrige bordas do mat-form-field quebradas pelo Tailwind Preflight ─── */
+/* Tailwind v4 reseta border-width: 0 em *, o que destrói os pseudo-elementos
+   internos do MDC outline. Restaura 1px para cada segmento da borda. */
+.mdc-notched-outline__leading,
+.mdc-notched-outline__notch,
+.mdc-notched-outline__trailing {
+  border-width: 1px;
+}
+
+/* ── Snackbar de notificações ────────────────────────────────── */
+/* As classes são aplicadas ao painel do MatSnackBar (fora da árvore de componentes),
+   por isso precisam ser globais e usar as variáveis de cor do Material. */
+.snack-success .mdc-snackbar__surface { background-color: #10B981 !important; }
+.snack-error   .mdc-snackbar__surface { background-color: #EF4444 !important; }
+.snack-warning .mdc-snackbar__surface { background-color: #F59E0B !important; }
+
+.snack-success .mdc-snackbar__label,
+.snack-success .mat-mdc-snack-bar-action,
+.snack-error   .mdc-snackbar__label,
+.snack-error   .mat-mdc-snack-bar-action,
+.snack-warning .mdc-snackbar__label,
+.snack-warning .mat-mdc-snack-bar-action {
+  color: #ffffff !important;
+}
+
+/* ── Sidebar navigation links ───────────────────────────────── */
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+.nav-link:not(.nav-link-active):hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.nav-link.nav-link-active {
+  background-color: #F59E0B;
+  color: #1E3A5F;
+}
+
+.nav-link.nav-link-active:hover {
+  background-color: #F59E0B;
+}
+
+.nav-link.nav-link-active mat-icon {
+  color: #1E3A5F;
+}

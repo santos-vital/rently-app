@@ -1,0 +1,84 @@
+<app-loading [show]="isLoading" />
+
+<div>
+
+  <!-- Header -->
+  <div class="flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-bold text-[#1F2937]">Clientes</h2>
+    @if (isAdmin) {
+      <button mat-raised-button color="primary" (click)="openForm()">
+        <mat-icon>add</mat-icon>
+        Novo Cliente
+      </button>
+    }
+  </div>
+
+  <!-- Busca (apenas ADMIN vê múltiplos registros) -->
+  @if (isAdmin) {
+    <mat-form-field appearance="outline" class="w-full max-w-sm mb-4">
+      <mat-label>Buscar cliente</mat-label>
+      <input matInput [formControl]="searchControl" placeholder="Nome, CPF ou e-mail..." />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+  }
+
+  <!-- Tabela -->
+  <mat-card class="shadow-sm rounded-xl overflow-hidden">
+    <table mat-table [dataSource]="dataSource" class="w-full">
+
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Nome</th>
+        <td mat-cell *matCellDef="let c">{{ c.name }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="cpf">
+        <th mat-header-cell *matHeaderCellDef>CPF</th>
+        <td mat-cell *matCellDef="let c">
+          <span class="font-mono">{{ c.cpf | cpfMask }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef>E-mail</th>
+        <td mat-cell *matCellDef="let c">{{ c.email }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="phone">
+        <th mat-header-cell *matHeaderCellDef>Telefone</th>
+        <td mat-cell *matCellDef="let c">{{ c.phone | phoneMask }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Ações</th>
+        <td mat-cell *matCellDef="let c">
+          <!-- Editar: ADMIN edita qualquer um, USER só vê o próprio registro -->
+          <button mat-icon-button color="accent" aria-label="Editar" (click)="openForm(c)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <!-- Excluir apenas ADMIN -->
+          @if (isAdmin) {
+            <button mat-icon-button color="warn" aria-label="Excluir" (click)="deleteCustomer(c)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+          class="hover:bg-gray-50 transition-colors"></tr>
+
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell text-center py-10 text-gray-400"
+            [attr.colspan]="displayedColumns.length">
+          Nenhum cliente encontrado
+        </td>
+      </tr>
+
+    </table>
+
+    <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25]"
+                   showFirstLastButtons />
+  </mat-card>
+
+</div>

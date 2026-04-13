@@ -1,0 +1,153 @@
+<!-- Header -->
+<div class="flex items-center gap-3 px-6 py-5 bg-[var(--color-primary)] rounded-t-[inherit]">
+  <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+    <mat-icon style="color: white; font-size: 1.4rem; width: 1.4rem; height: 1.4rem;">
+      person
+    </mat-icon>
+  </div>
+  <div>
+    <h2 class="text-lg font-semibold text-white m-0 leading-tight">
+      {{ isEdit ? 'Editar Cliente' : 'Novo Cliente' }}
+    </h2>
+    <p class="text-xs text-white/60 m-0 mt-0.5">
+      {{ isEdit ? 'Atualize os dados do cliente' : 'Preencha os dados do novo cliente' }}
+    </p>
+  </div>
+</div>
+
+<!-- Form -->
+<form [formGroup]="form" novalidate
+      class="px-6 py-5 flex flex-col gap-4">
+
+  <!-- Nome -->
+  <div class="flex flex-col gap-1">
+    <label class="text-sm font-medium text-gray-700">Nome completo</label>
+    <input
+      formControlName="name"
+      placeholder="Ex: João da Silva"
+      class="w-full border rounded-lg px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 outline-none transition
+             focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent"
+      [class.border-red-400]="name.touched && name.invalid"
+      [class.border-gray-300]="!(name.touched && name.invalid)"
+    />
+    @if (name.touched && name.hasError('required')) {
+      <span class="text-xs text-red-500">Nome é obrigatório</span>
+    } @else if (name.touched && name.hasError('minlength')) {
+      <span class="text-xs text-red-500">Mínimo de 3 caracteres</span>
+    }
+  </div>
+
+  <!-- CPF -->
+  <div class="flex flex-col gap-1">
+    <label class="text-sm font-medium"
+           [class.text-gray-400]="isEdit"
+           [class.text-gray-700]="!isEdit">
+      CPF
+      @if (isEdit) { <span class="text-xs font-normal ml-1">(não editável)</span> }
+    </label>
+    <div class="relative">
+      <input
+        formControlName="cpf"
+        placeholder="000.000.000-00"
+        inputmode="numeric"
+        (input)="onCpfInput($event)"
+        class="w-full border rounded-lg px-3 py-2.5 text-sm font-mono tracking-wide outline-none transition"
+        [class.bg-gray-100]="isEdit"
+        [class.text-gray-400]="isEdit"
+        [class.border-gray-200]="isEdit"
+        [class.cursor-not-allowed]="isEdit"
+        [class.text-gray-900]="!isEdit"
+        [class.focus:ring-2]="!isEdit"
+        [class.focus:ring-[var(--color-primary)]]="!isEdit"
+        [class.focus:border-transparent]="!isEdit"
+        [class.border-red-400]="cpf.touched && cpf.invalid"
+        [class.border-gray-300]="!isEdit && !(cpf.touched && cpf.invalid)"
+      />
+      @if (isEdit) {
+        <mat-icon class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
+                  style="font-size: 1rem; width: 1rem; height: 1rem;">lock</mat-icon>
+      }
+    </div>
+    @if (cpf.touched && cpf.hasError('required')) {
+      <span class="text-xs text-red-500">CPF é obrigatório</span>
+    } @else if (cpf.touched && cpf.hasError('pattern')) {
+      <span class="text-xs text-red-500">Formato inválido (ex: 000.000.000-00)</span>
+    }
+  </div>
+
+  <!-- E-mail -->
+  <div class="flex flex-col gap-1">
+    <label class="text-sm font-medium"
+           [class.text-gray-400]="isEdit"
+           [class.text-gray-700]="!isEdit">
+      E-mail
+      @if (isEdit) { <span class="text-xs font-normal ml-1">(não editável)</span> }
+    </label>
+    <div class="relative">
+      <input
+        type="email"
+        formControlName="email"
+        placeholder="exemplo@email.com"
+        class="w-full border rounded-lg px-3 py-2.5 text-sm outline-none transition"
+        [class.bg-gray-100]="isEdit"
+        [class.text-gray-400]="isEdit"
+        [class.border-gray-200]="isEdit"
+        [class.cursor-not-allowed]="isEdit"
+        [class.text-gray-900]="!isEdit"
+        [class.focus:ring-2]="!isEdit"
+        [class.focus:ring-[var(--color-primary)]]="!isEdit"
+        [class.focus:border-transparent]="!isEdit"
+        [class.border-red-400]="email.touched && email.invalid"
+        [class.border-gray-300]="!isEdit && !(email.touched && email.invalid)"
+      />
+      @if (isEdit) {
+        <mat-icon class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
+                  style="font-size: 1rem; width: 1rem; height: 1rem;">lock</mat-icon>
+      }
+    </div>
+    @if (email.touched && email.hasError('required')) {
+      <span class="text-xs text-red-500">E-mail é obrigatório</span>
+    } @else if (email.touched && email.hasError('email')) {
+      <span class="text-xs text-red-500">E-mail inválido</span>
+    }
+  </div>
+
+  <!-- Telefone -->
+  <div class="flex flex-col gap-1">
+    <label class="text-sm font-medium text-gray-700">Telefone</label>
+    <input
+      formControlName="phone"
+      placeholder="(00) 00000-0000"
+      inputmode="numeric"
+      (input)="onPhoneInput($event)"
+      class="w-full border rounded-lg px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 outline-none transition
+             font-mono
+             focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent"
+      [class.border-red-400]="phone.touched && phone.invalid"
+      [class.border-gray-300]="!(phone.touched && phone.invalid)"
+    />
+    @if (phone.touched && phone.hasError('required')) {
+      <span class="text-xs text-red-500">Telefone é obrigatório</span>
+    } @else if (phone.touched && phone.hasError('pattern')) {
+      <span class="text-xs text-red-500">Formato inválido (ex: (11) 91234-5678)</span>
+    }
+  </div>
+
+</form>
+
+<!-- Ações -->
+<div class="flex justify-end gap-3 px-6 pb-5 pt-1">
+  <button mat-stroked-button type="button" (click)="onCancel()">
+    Cancelar
+  </button>
+  <button
+    mat-flat-button
+    class="btn-brand"
+    type="button"
+    [disabled]="form.invalid || loading"
+    (click)="onSubmit()"
+  >
+    <mat-icon>{{ isEdit ? 'save' : 'person_add' }}</mat-icon>
+    {{ loading ? 'Salvando...' : (isEdit ? 'Salvar alterações' : 'Cadastrar') }}
+  </button>
+</div>

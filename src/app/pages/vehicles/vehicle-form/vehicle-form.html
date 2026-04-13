@@ -1,0 +1,132 @@
+<!-- Header -->
+<div class="flex items-center gap-3 px-6 py-5 bg-[var(--color-primary)] rounded-t-[inherit]">
+  <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+    <mat-icon style="color: white; font-size: 1.4rem; width: 1.4rem; height: 1.4rem;">
+      directions_car
+    </mat-icon>
+  </div>
+  <div>
+    <h2 class="text-lg font-semibold text-white m-0 leading-tight">
+      {{ isEdit ? 'Editar Veículo' : 'Novo Veículo' }}
+    </h2>
+    <p class="text-xs text-white/60 m-0 mt-0.5">
+      {{ isEdit ? 'Atualize os dados do veículo' : 'Preencha os dados do novo veículo' }}
+    </p>
+  </div>
+</div>
+
+<!-- Form -->
+<form [formGroup]="form" novalidate
+      class="px-6 py-5 flex flex-col gap-4">
+
+  <!-- Marca -->
+  <div class="flex flex-col gap-1">
+    <label class="text-sm font-medium text-gray-700">Marca</label>
+    <input
+      formControlName="brand"
+      placeholder="Ex: Toyota"
+      class="w-full border rounded-lg px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 outline-none transition
+             focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent"
+      [class.border-red-400]="brand.touched && brand.invalid"
+      [class.border-gray-300]="!(brand.touched && brand.invalid)"
+    />
+    @if (brand.touched && brand.hasError('required')) {
+      <span class="text-xs text-red-500">Marca é obrigatória</span>
+    }
+  </div>
+
+  <!-- Modelo -->
+  <div class="flex flex-col gap-1">
+    <label class="text-sm font-medium text-gray-700">Modelo</label>
+    <input
+      formControlName="model"
+      placeholder="Ex: Corolla"
+      class="w-full border rounded-lg px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 outline-none transition
+             focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent"
+      [class.border-red-400]="model.touched && model.invalid"
+      [class.border-gray-300]="!(model.touched && model.invalid)"
+    />
+    @if (model.touched && model.hasError('required')) {
+      <span class="text-xs text-red-500">Modelo é obrigatório</span>
+    }
+  </div>
+
+  <!-- Placa -->
+  <div class="flex flex-col gap-1">
+    <label class="text-sm font-medium text-gray-700">Placa</label>
+    <input
+      formControlName="plate"
+      placeholder="Ex: ABC-1234"
+      class="w-full border rounded-lg px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 outline-none transition
+             uppercase font-mono tracking-widest
+             focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent"
+      [class.border-red-400]="plate.touched && plate.invalid"
+      [class.border-gray-300]="!(plate.touched && plate.invalid)"
+    />
+    @if (plate.touched && plate.hasError('required')) {
+      <span class="text-xs text-red-500">Placa é obrigatória</span>
+    } @else if (plate.touched && plate.hasError('pattern')) {
+      <span class="text-xs text-red-500">Formato inválido (ex: ABC-1234 ou ABC1D23)</span>
+    }
+  </div>
+
+  <!-- Ano + Diária -->
+  <div class="grid grid-cols-2 gap-4">
+
+    <div class="flex flex-col gap-1">
+      <label class="text-sm font-medium text-gray-700">Ano</label>
+      <input
+        type="number"
+        formControlName="year"
+        placeholder="Ex: 2023"
+        class="w-full border rounded-lg px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 outline-none transition
+               focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent"
+        [class.border-red-400]="year.touched && year.invalid"
+        [class.border-gray-300]="!(year.touched && year.invalid)"
+      />
+      @if (year.touched && year.hasError('required')) {
+        <span class="text-xs text-red-500">Ano é obrigatório</span>
+      } @else if (year.touched && (year.hasError('min') || year.hasError('max'))) {
+        <span class="text-xs text-red-500">Ano inválido</span>
+      }
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label class="text-sm font-medium text-gray-700">Diária (R$)</label>
+      <input
+        type="number"
+        step="0.01"
+        formControlName="dailyRate"
+        placeholder="0,00"
+        class="w-full border rounded-lg px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 outline-none transition
+               focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent"
+        [class.border-red-400]="dailyRate.touched && dailyRate.invalid"
+        [class.border-gray-300]="!(dailyRate.touched && dailyRate.invalid)"
+      />
+      @if (dailyRate.touched && dailyRate.hasError('required')) {
+        <span class="text-xs text-red-500">Valor é obrigatório</span>
+      } @else if (dailyRate.touched && dailyRate.hasError('min')) {
+        <span class="text-xs text-red-500">Valor deve ser maior que zero</span>
+      }
+    </div>
+
+  </div>
+
+</form>
+
+<!-- Ações -->
+<div class="flex justify-end gap-3 px-6 pb-5 pt-1">
+  <button mat-stroked-button type="button" (click)="onCancel()">
+    Cancelar
+  </button>
+  <button
+    mat-flat-button
+    class="btn-brand"
+    type="button"
+    [disabled]="form.invalid || loading"
+    (click)="onSubmit()"
+  >
+    <mat-icon>{{ isEdit ? 'save' : 'add' }}</mat-icon>
+    {{ loading ? 'Salvando...' : (isEdit ? 'Salvar alterações' : 'Cadastrar') }}
+  </button>
+</div>

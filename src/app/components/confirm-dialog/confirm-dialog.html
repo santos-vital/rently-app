@@ -1,0 +1,14 @@
+<mat-dialog-content class="flex flex-col items-center text-center gap-4 p-6">
+  <mat-icon style="font-size: 3rem; width: 3rem; height: 3rem;" class="text-yellow-500">
+    warning
+  </mat-icon>
+  <h2 class="text-lg font-semibold text-gray-800 m-0">{{ data.title }}</h2>
+  <p class="text-sm text-gray-500 m-0" [innerHTML]="data.message"></p>
+</mat-dialog-content>
+
+<mat-dialog-actions class="flex gap-3 !justify-center pb-6">
+  <button mat-button [mat-dialog-close]="false">Cancelar</button>
+  <button mat-raised-button color="warn" [mat-dialog-close]="true">
+    Confirmar
+  </button>
+</mat-dialog-actions>

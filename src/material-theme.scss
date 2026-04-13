@@ -1,0 +1,148 @@
+@use '@angular/material' as mat;
+
+// Custom primary palette — navy blue (#1E3A5F as tone 20)
+$primary-palette: (
+  0:   #000000,
+  10:  #001228,
+  15:  #001B3D,
+  20:  #1E3A5F,
+  25:  #254970,
+  30:  #2D5882,
+  35:  #356793,
+  40:  #3D76A4,
+  50:  #5A92BC,
+  60:  #78AED4,
+  70:  #97CAEB,
+  80:  #B8DCFF,
+  90:  #D4EDFF,
+  95:  #EBF6FF,
+  98:  #F5FBFF,
+  99:  #FAFEFF,
+  100: #FFFFFF,
+  secondary: (
+    0:   #000000,
+    10:  #0C1D2E,
+    20:  #1A3347,
+    25:  #204055,
+    30:  #264D63,
+    35:  #2D5B72,
+    40:  #346881,
+    50:  #4A849F,
+    60:  #63A1BD,
+    70:  #7DBEDD,
+    80:  #9ADAF8,
+    90:  #C9EEFF,
+    95:  #E5F7FF,
+    98:  #F3FBFF,
+    99:  #F9FDFF,
+    100: #FFFFFF,
+  ),
+  neutral: (
+    0:   #000000,
+    10:  #1A1C1E,
+    20:  #2F3133,
+    25:  #3A3C3E,
+    30:  #454749,
+    35:  #515355,
+    40:  #5D5F61,
+    50:  #76787A,
+    60:  #909294,
+    70:  #AAACAE,
+    80:  #C6C8CA,
+    90:  #E2E4E6,
+    95:  #F1F3F5,
+    98:  #F8FAFB,
+    99:  #FAFCFD,
+    100: #FFFFFF,
+    4:   #0D0F11,
+    6:   #111315,
+    12:  #1E2022,
+    17:  #292B2D,
+    22:  #343638,
+    24:  #383A3C,
+    87:  #D9DBDD,
+    92:  #E7E9EB,
+    94:  #EDF0F2,
+    96:  #F3F5F7,
+  ),
+  neutral-variant: (
+    0:   #000000,
+    10:  #171C22,
+    20:  #2C3137,
+    25:  #373C43,
+    30:  #42484F,
+    35:  #4E535B,
+    40:  #5A5F67,
+    50:  #727880,
+    60:  #8C929A,
+    70:  #A7ADB5,
+    80:  #C2C9D0,
+    90:  #DEE5EC,
+    95:  #EDF3FA,
+    98:  #F6FAFF,
+    99:  #F9FDFF,
+    100: #FFFFFF,
+  ),
+  error: (
+    0:   #000000,
+    10:  #410002,
+    20:  #690005,
+    25:  #7E0007,
+    30:  #93000A,
+    35:  #A80710,
+    40:  #BA1A1A,
+    50:  #DE3730,
+    60:  #FF5449,
+    70:  #FF897D,
+    80:  #FFB4AB,
+    90:  #FFDAD6,
+    95:  #FFEDEA,
+    98:  #FFF8F7,
+    99:  #FFFBFF,
+    100: #FFFFFF,
+  ),
+);
+
+// Custom tertiary palette — amber (#F59E0B as tone ~60)
+$tertiary-palette: (
+  0:   #000000,
+  10:  #2A1900,
+  15:  #3A2300,
+  20:  #4D3000,
+  25:  #603D00,
+  30:  #764A00,
+  35:  #8D5800,
+  40:  #A56700,
+  50:  #D08300,
+  60:  #F59E0B,
+  70:  #FFB74D,
+  80:  #FFD08A,
+  90:  #FFE9C3,
+  95:  #FFF4E0,
+  98:  #FFFBF4,
+  99:  #FFFDF8,
+  100: #FFFFFF,
+);
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: $primary-palette,
+        tertiary: $tertiary-palette,
+      ),
+      typography: Inter,
+      density: 0,
+    )
+  );
+}
+
+body {
+  color-scheme: light;
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  margin: 0;
+  height: 100%;
+}

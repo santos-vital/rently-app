@@ -1,0 +1,82 @@
+<div>
+
+  <!-- Filtro -->
+  <mat-card class="p-6 mb-6">
+    <form [formGroup]="form" (ngSubmit)="checkAvailability()" novalidate>
+      <div class="flex gap-4 items-center flex-wrap">
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>De</mat-label>
+          <input matInput [matDatepicker]="pickerStart" formControlName="startDate" placeholder="DD/MM/AAAA" readonly />
+          <mat-datepicker-toggle matIconSuffix [for]="pickerStart" />
+          <mat-datepicker #pickerStart />
+          @if (startDate.touched && startDate.hasError('required')) {
+            <mat-error>Data inicial é obrigatória</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Até</mat-label>
+          <input matInput [matDatepicker]="pickerEnd" formControlName="endDate" placeholder="DD/MM/AAAA" readonly />
+          <mat-datepicker-toggle matIconSuffix [for]="pickerEnd" />
+          <mat-datepicker #pickerEnd />
+          @if (endDate.touched && endDate.hasError('required')) {
+            <mat-error>Data final é obrigatória</mat-error>
+          }
+        </mat-form-field>
+
+        <button
+          mat-raised-button
+          color="primary"
+          type="submit"
+          class="h-14"
+          [disabled]="form.invalid || loading()"
+        >
+          {{ loading() ? 'Verificando...' : 'Verificar Disponibilidade' }}
+        </button>
+
+      </div>
+    </form>
+  </mat-card>
+
+  <!-- Resultados -->
+  @if (searched()) {
+    @if (availableVehicles().length > 0) {
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        @for (v of availableVehicles(); track v.id) {
+          <mat-card class="flex flex-col items-center p-6 hover:shadow-lg transition-shadow">
+
+            <mat-icon style="font-size: 3.5rem; width: 3.5rem; height: 3.5rem;"
+                      class="text-[#1E3A5F] mb-3">
+              directions_car
+            </mat-icon>
+
+            <p class="text-lg font-semibold text-center">{{ v.brand }} {{ v.model }}</p>
+
+            <p class="text-sm text-gray-500 mt-1">
+              <span class="font-mono font-semibold tracking-wider uppercase">{{ v.plate }}</span>
+              &nbsp;·&nbsp;{{ v.year }}
+            </p>
+
+            <p class="text-2xl font-bold text-[#F59E0B] my-3">
+              {{ v.dailyRate | currency:'BRL':'symbol':'1.2-2' }}
+              <span class="text-sm font-normal text-gray-500">/dia</span>
+            </p>
+
+            <button mat-raised-button color="primary" class="w-full"
+                    (click)="rent(v)">
+              Alugar
+            </button>
+
+          </mat-card>
+        }
+      </div>
+    } @else {
+      <div class="text-center py-16 text-gray-400">
+        <mat-icon style="font-size: 3rem; width: 3rem; height: 3rem;">search_off</mat-icon>
+        <p class="mt-2">Nenhum veículo disponível para o período selecionado</p>
+      </div>
+    }
+  }
+
+</div>
